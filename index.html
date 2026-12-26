@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en" data-set="ps3">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>PlayStation and Wii buttons for LEGO Batman 2 on PC</title>
+<meta name="description" content="Make the PC version of LEGO Batman 2 show PlayStation 3 or Wii button prompts by renaming one file from the game's own data.">
+<style>
+  :root {
+    --bg: #eceef2;
+    --panel: #e0e4eb;
+    --ink: #161b29;
+    --muted: #566075;
+    --line: #c9cfdb;
+    --hl: #ffd84a;
+    --link: #1d4fd8;
+    --radius: 8px;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141824;
+      --panel: #1c2232;
+      --ink: #e8ebf2;
+      --muted: #9aa3b8;
+      --line: #2d3446;
+      --hl: #6b5a00;
+      --link: #8fb0ff;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  #bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  header, main, footer { position: relative; z-index: 1; }
+  main, footer { max-width: 44rem; margin: 0 auto; padding: 0 1.25rem; }
+  a { color: var(--link); text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+
+  header { max-width: 44rem; margin: 0 auto; padding: 3.5rem 1.25rem 2rem; }
+  h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(2.2rem, 7vw, 3.6rem);
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .lede { margin: 0 0 2rem; max-width: 34rem; color: var(--muted); font-size: 1.15rem; }
+
+  .glyphs { display: flex; gap: clamp(0.6rem, 3vw, 1.1rem); margin: 0 0 1.5rem; }
+  .glyphs[hidden] { display: none; }
+  .glyphs svg { width: clamp(3.6rem, 17vw, 5.5rem); height: auto; display: block; }
+
+  .switch { display: inline-flex; border: 1.5px solid var(--ink); border-radius: var(--radius); overflow: hidden; margin: 0 0 2rem; }
+  .switch button {
+    font: inherit; font-weight: 600; font-size: 0.95rem;
+    padding: 0.55rem 1.1rem; border: 0; cursor: pointer;
+    background: transparent; color: var(--ink);
+  }
+  .switch button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .btn {
+    display: inline-block; padding: 0.7rem 1.2rem; border-radius: var(--radius);
+    font-weight: 600; text-decoration: none; border: 1.5px solid var(--ink);
+  }
+  .btn.primary { background: var(--ink); color: var(--bg); }
+  .btn.secondary { color: var(--ink); }
+
+  section { border-top: 1px solid var(--line); padding: 2.5rem 0; }
+  h2 { margin: 0 0 1.25rem; font-size: 1.6rem; line-height: 1.2; letter-spacing: -0.02em; }
+  p { margin: 0 0 1rem; max-width: 38rem; }
+  .muted { color: var(--muted); }
+
+  code, pre { font-family: var(--mono); font-size: 0.9em; }
+  .file {
+    font-family: var(--mono); font-size: 0.9em; white-space: nowrap;
+    background: linear-gradient(transparent 55%, var(--hl) 55%);
+  }
+  pre {
+    margin: 0 0 1rem; padding: 0.9rem 1rem; overflow-x: auto;
+    background: var(--panel); border-radius: var(--radius); line-height: 1.5;
+  }
+  .copyrow {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    margin: 0 0 1rem; padding: 0.6rem 0.6rem 0.6rem 1rem;
+    background: var(--panel); border-radius: var(--radius);
+  }
+  .copyrow code { overflow-wrap: anywhere; }
+  .copy {
+    flex: none; font: inherit; font-size: 0.85rem; font-weight: 600;
+    padding: 0.35rem 0.8rem; border-radius: 6px; cursor: pointer;
+    border: 1.5px solid var(--ink); background: transparent; color: var(--ink);
+  }
+  .rename { display: flex; flex-direction: column; gap: 0.25rem; margin: 0 0 1rem; }
+  .rename .arrow { color: var(--muted); font-family: var(--mono); }
+
+  ol.steps { list-style: none; margin: 0; padding: 0; }
+  ol.steps > li {
+    display: grid; grid-template-columns: 2.6rem 1fr; column-gap: 0.75rem;
+    padding: 1.6rem 0; border-top: 1px solid var(--line);
+  }
+  ol.steps > li:first-child { border-top: 0; padding-top: 0; }
+  .num { font-size: 2.2rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em; color: var(--muted); }
+  h3 { margin: 0 0 0.5rem; font-size: 1.2rem; line-height: 1.3; }
+  .note {
+    margin: 0 0 1rem; padding: 0.7rem 1rem; max-width: 38rem;
+    border-left: 4px solid var(--hl); background: var(--panel); border-radius: 0 var(--radius) var(--radius) 0;
+  }
+  .note[hidden] { display: none; }
+
+  dl { margin: 0; }
+  dt { font-weight: 700; margin-top: 1.1rem; }
+  dt:first-child { margin-top: 0; }
+  dd { margin: 0.15rem 0 0; color: var(--muted); max-width: 38rem; }
+
+  footer { padding-top: 2rem; padding-bottom: 3.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.95rem; }
+  footer p { max-width: none; }
+
+  @media (min-width: 40rem) {
+    ol.steps > li { grid-template-columns: 3.4rem 1fr; }
+    .num { font-size: 2.8rem; }
+    .rename { flex-direction: row; align-items: center; gap: 0.75rem; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header>
+  <h1 id="title">Give LEGO Batman 2 PlayStation buttons</h1>
+  <p class="lede">The prompt art is already sitting inside your copy of the game. One renamed file tells the PC version to use it, and the game's own archives are never changed.</p>
+
+  <div class="glyphs" id="glyphs-ps3" aria-hidden="true">
+    <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#262b3a"/><path d="M21 21l22 22M43 21L21 43" stroke="#7aa2e8" stroke-width="5" stroke-linecap="round"/></svg>
+    <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#262b3a"/><circle cx="32" cy="32" r="13" fill="none" stroke="#e5605c" stroke-width="5"/></svg>
+    <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#262b3a"/><rect x="20" y="20" width="24" height="24" rx="2" fill="none" stroke="#dc8fc0" stroke-width="5"/></svg>
+    <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#262b3a"/><path d="M32 17l15 26H17z" fill="none" stroke="#56bb92" stroke-width="5" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="glyphs" id="glyphs-wii" aria-hidden="true" hidden>
+    <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#e6e9ef"/><text x="32" y="43" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="32" fill="#3b6fd0">A</text></svg>
+    <svg viewBox="0 0 64 64"><rect x="4" y="8" width="56" height="48" rx="20" fill="#e6e9ef"/><text x="32" y="43" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="32" fill="#3b4258">B</text></svg>
+    <svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="14" fill="#e6e9ef"/><text x="32" y="43" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="32" fill="#3b4258">1</text></svg>
+    <svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="14" fill="#e6e9ef"/><text x="32" y="43" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="32" fill="#3b4258">2</text></svg>
+  </div>
+
+  <div class="switch" role="group" aria-label="Choose button set">
+    <button type="button" id="pick-ps3" aria-pressed="true">PlayStation</button>
+    <button type="button" id="pick-wii" aria-pressed="false">Wii</button>
+  </div>
+
+  <div class="actions">
+    <a class="btn primary" href="https://github.com/YOUR-USERNAME/LEGO-Batman-2-Button-Mod-Guide/archive/refs/heads/main.zip">Get the download</a>
+    <a class="btn secondary" href="https://github.com/YOUR-USERNAME/LEGO-Batman-2-Button-Mod-Guide">Source on GitHub</a>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>Before you start</h2>
+    <p>You need LEGO Batman 2: DC Super Heroes installed on Windows, from either GOG or Steam. The download holds a plugin loader and a small tool for browsing <code>GAME.DAT</code>. The button file isn't in it, because that comes from your own installation.</p>
+    <p class="muted">How it works: LEGO Mods checks a folder called <code>mods</code> before it reads the game's archives. If a file in there has the right path and name, the game uses it instead.</p>
+  </section>
+
+  <section>
+    <h2>Do this</h2>
+    <ol class="steps">
+
+      <li>
+        <span class="num" aria-hidden="true">1</span>
+        <div>
+          <h3>Install the loader</h3>
+          <p>Copy <code>dinput8.dll</code>, <code>LegoMods.asi</code> and <code>LegoMods.ini</code> from the download's <code>game-root</code> folder into the folder that holds <code>LEGOBatman2.exe</code>.</p>
+<pre>LEGO Batman 2\
+├── LEGOBatman2.exe
+├── dinput8.dll
+├── LegoMods.asi
+└── LegoMods.ini</pre>
+          <p class="muted">Don't put <code>LegoMods.asi</code> inside a <code>scripts</code> folder. The game won't find it there.</p>
+        </div>
+      </li>
+
+      <li>
+        <span class="num" aria-hidden="true">2</span>
+        <div>
+          <h3>Pull the file out of GAME.DAT</h3>
+          <p>Run TTGames Explorer Rebirth from the download's <code>tools</code> folder and open <code>GAME.DAT</code>. Browse to <code>framework-data\gui\font\</code> and save this file somewhere easy to find:</p>
+          <div class="copyrow"><code class="js-file">buttons_ps3_nxg.ft2</code><button class="copy" type="button" data-copy-target=".js-file">Copy</button></div>
+        </div>
+      </li>
+
+      <li>
+        <span class="num" aria-hidden="true">3</span>
+        <div>
+          <h3>Rename it so the PC game accepts it</h3>
+          <p>The PC build asks for a file named <code>buttons_pc_nxg.ft2</code>. Change your copy's name to match:</p>
+          <div class="rename">
+            <span class="file js-file">buttons_ps3_nxg.ft2</span>
+            <span class="arrow">becomes</span>
+            <span class="file">buttons_pc_nxg.ft2</span>
+          </div>
+        </div>
+      </li>
+
+      <li>
+        <span class="num" aria-hidden="true">4</span>
+        <div>
+          <h3>Rebuild the path inside a mods folder</h3>
+          <p>Make a <code>mods</code> folder in the game directory and recreate the archive's folder path inside it. The renamed file goes in the last folder.</p>
+<pre>LEGO Batman 2\
+└── mods\
+    └── framework-data\
+        └── gui\
+            └── font\
+                └── buttons_pc_nxg.ft2</pre>
+        </div>
+      </li>
+
+      <li>
+        <span class="num" aria-hidden="true">5</span>
+        <div>
+          <h3>Play</h3>
+          <p>Start the game and the new prompts should appear straight away. For proof the file was loaded, open <code>LegoMods.log</code> and look for a line starting with <code>mods open:</code> that names your file.</p>
+          <p class="muted">No log? Add <code>[Logging]</code> and <code>Enabled=1</code> to <code>LegoMods.ini</code>. To undo everything, delete your file from the <code>mods</code> folder.</p>
+        </div>
+      </li>
+    </ol>
+
+    <p class="note" id="note-ps3">Prefer the Wii set? Pick Wii at the top. The steps stay the same, only the file in step 2 changes.</p>
+    <p class="note" id="note-wii" hidden>Back to PlayStation? Pick it at the top. Whichever set you use, leave out <code>buttons_wii_pc.fnt</code>, because it's a different format and won't work here.</p>
+  </section>
+
+  <section>
+    <h2>When it doesn't work</h2>
+    <dl>
+      <dt>Nothing changed</dt>
+      <dd>Compare each folder name in your <code>mods</code> path with the one in step 4, and check the file is called <code>buttons_pc_nxg.ft2</code>. A copy that kept its old name won't be used.</dd>
+      <dt>The game crashes on launch</dt>
+      <dd>Take other <code>.asi</code> plugins out of the game folder, and make sure the loader files are the 32-bit (x86) ones from the download.</dd>
+      <dt>The log has no mods line</dt>
+      <dd>The loader isn't running. <code>dinput8.dll</code> and <code>LegoMods.asi</code> must sit right beside <code>LEGOBatman2.exe</code>.</dd>
+      <dt>Different icons than expected</dt>
+      <dd>You probably extracted the wrong file. The game has Xbox 360, PS3 and Wii versions side by side, so check the name has <code>ps3</code> or <code>wii</code> in it.</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Thanks to</h2>
+    <p class="muted">This page only works because of other people's tools.</p>
+    <dl>
+      <dt><a href="https://github.com/ThirteenAG/Ultimate-ASI-Loader">Ultimate ASI Loader</a> by ThirteenAG</dt>
+      <dd>Gets the game to load plugins at startup. It's the <code>dinput8.dll</code> file. MIT license.</dd>
+      <dt><a href="https://github.com/istvanszabo890629/LEGO-Mods">LEGO Mods</a> by istvanszabo890629</dt>
+      <dd>The plugin that swaps in loose files from the <code>mods</code> folder. MIT license.</dd>
+      <dt><a href="https://github.com/AcK77/TTGames-Explorer-Rebirth">TTGames Explorer Rebirth</a> by AcK77</dt>
+      <dd>Lets you browse <code>GAME.DAT</code> and extract files from it. MIT license.</dd>
+      <dt>LEGO Batman 2: DC Super Heroes</dt>
+      <dd>© TT Games / Warner Bros. Entertainment Inc. None of its files are shared here.</dd>
+    </dl>
+  </section>
+</main>
+
+<footer>
+  <p>Written by <a href="https://github.com/Rizki-46">Rizki-46</a>. Fixes and questions go in the <a href="https://github.com/YOUR-USERNAME/LEGO-Batman-2-Button-Mod-Guide/issues">issue tracker</a>.</p>
+  <p>This is an unofficial fan project. TT Games, Warner Bros. and the LEGO Group have nothing to do with it.</p>
+</footer>
+
+<script>
+(function () {
+  var files = { ps3: "buttons_ps3_nxg.ft2", wii: "buttons_wii_nxg.ft2" };
+  var titles = {
+    ps3: "Give LEGO Batman 2 PlayStation buttons",
+    wii: "Give LEGO Batman 2 Wii buttons"
+  };
+  var pickPs3 = document.getElementById("pick-ps3");
+  var pickWii = document.getElementById("pick-wii");
+  var glyphsPs3 = document.getElementById("glyphs-ps3");
+  var glyphsWii = document.getElementById("glyphs-wii");
+  var notePs3 = document.getElementById("note-ps3");
+  var noteWii = document.getElementById("note-wii");
+  var title = document.getElementById("title");
+
+  /* ---------- background animation ---------- */
+  var canvas = document.getElementById("bg");
+  var ctx = canvas.getContext("2d");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var dpr = 1, W = 0, H = 0;
+  var set = "ps3";
+  var items = [];
+  var fade = 1;
+  var last = 0;
+  var running = false;
+
+  var PS3 = ["#7aa2e8", "#e5605c", "#dc8fc0", "#56bb92"];
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  function build() {
+    var n = Math.max(14, Math.min(38, Math.round((W * H) / 52000)));
+    items = [];
+    for (var i = 0; i < n; i++) {
+      if (set === "ps3") {
+        items.push({
+          x: rand(0, W), y: rand(0, H), size: rand(18, 40),
+          kind: i % 4, rot: rand(0, 6.28), vr: rand(-0.25, 0.25),
+          vy: -rand(14, 34), vx: 0, ph: rand(0, 6.28)
+        });
+      } else {
+        items.push({
+          x: rand(0, W), y: rand(0, H), size: rand(22, 70),
+          kind: i % 3, rot: 0, vr: 0,
+          vy: -rand(8, 22), vx: rand(5, 14), ph: rand(0, 6.28)
+        });
+      }
+    }
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    build();
+    if (reduce.matches) draw(0);
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawPs3(it) {
+    var s = it.size / 2;
+    ctx.save();
+    ctx.translate(it.x, it.y);
+    ctx.rotate(it.rot);
+    ctx.globalAlpha = 0.2 * fade;
+    ctx.strokeStyle = PS3[it.kind];
+    ctx.lineWidth = Math.max(2, it.size * 0.11);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    if (it.kind === 0) { ctx.moveTo(-s, -s); ctx.lineTo(s, s); ctx.moveTo(s, -s); ctx.lineTo(-s, s); }
+    else if (it.kind === 1) { ctx.arc(0, 0, s, 0, 6.2832); }
+    else if (it.kind === 2) { ctx.rect(-s, -s, it.size, it.size); }
+    else { ctx.moveTo(0, -s); ctx.lineTo(s, s * 0.85); ctx.lineTo(-s, s * 0.85); ctx.closePath(); }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawWii(it, t) {
+    var pulse = 1 + Math.sin(t * 0.0006 + it.ph) * 0.05;
+    var s = it.size * pulse;
+    ctx.save();
+    ctx.translate(it.x, it.y);
+    ctx.fillStyle = "rgba(130, 182, 255, " + (0.12 * fade) + ")";
+    ctx.strokeStyle = "rgba(130, 182, 255, " + (0.3 * fade) + ")";
+    ctx.lineWidth = 1.5;
+    if (it.kind === 0) {
+      ctx.beginPath(); ctx.arc(0, 0, s / 2, 0, 6.2832);
+    } else if (it.kind === 1) {
+      roundRect(-s / 2, -s / 2, s, s, s * 0.28);
+    } else {
+      roundRect(-s * 0.7, -s * 0.4, s * 1.4, s * 0.8, s * 0.4);
+    }
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function draw(t) {
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < items.length; i++) {
+      if (set === "ps3") drawPs3(items[i]); else drawWii(items[i], t);
+    }
+  }
+
+  function step(now) {
+    if (!running) return;
+    var dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    if (fade < 1) fade = Math.min(1, fade + dt * 1.6);
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      it.ph += dt;
+      it.y += it.vy * dt;
+      it.x += (it.vx + Math.sin(it.ph * 0.7) * 6) * dt;
+      it.rot += it.vr * dt;
+      var m = it.size;
+      if (it.y < -m) { it.y = H + m; it.x = rand(0, W); }
+      if (it.x > W + m) it.x = -m;
+      if (it.x < -m) it.x = W + m;
+    }
+    draw(now);
+    requestAnimationFrame(step);
+  }
+
+  function start() {
+    if (running || reduce.matches) return;
+    running = true;
+    last = performance.now();
+    requestAnimationFrame(step);
+  }
+
+  function stop() { running = false; }
+
+  reduce.addEventListener("change", function () {
+    if (reduce.matches) { stop(); draw(0); } else { start(); }
+  });
+  window.addEventListener("resize", resize);
+  resize();
+  if (reduce.matches) draw(0); else start();
+
+  /* ---------- set switcher ---------- */
+  function choose(key) {
+    var isWii = key === "wii";
+    set = key;
+    document.documentElement.setAttribute("data-set", key);
+    pickPs3.setAttribute("aria-pressed", String(!isWii));
+    pickWii.setAttribute("aria-pressed", String(isWii));
+    glyphsPs3.hidden = isWii;
+    glyphsWii.hidden = !isWii;
+    notePs3.hidden = isWii;
+    noteWii.hidden = !isWii;
+    title.textContent = titles[key];
+    document.querySelectorAll(".js-file").forEach(function (el) {
+      el.textContent = files[key];
+    });
+    fade = 0;
+    build();
+    if (reduce.matches) { fade = 1; draw(0); }
+  }
+
+  pickPs3.addEventListener("click", function () { choose("ps3"); });
+  pickWii.addEventListener("click", function () { choose("wii"); });
+
+  /* ---------- copy button ---------- */
+  document.querySelectorAll(".copy").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var text = document.querySelector(btn.getAttribute("data-copy-target")).textContent;
+      function done() {
+        btn.textContent = "Copied";
+        setTimeout(function () { btn.textContent = "Copy"; }, 1500);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {});
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
